@@ -1,6 +1,5 @@
 langchain
-langchain_google_genai
+langchain_openrouter
 langchain_openai
-langchain_xai
 bs4
 requests
