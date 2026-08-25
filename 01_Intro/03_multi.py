@@ -1,20 +1,20 @@
 import os
 from langchain_classic.model_laboratory import ModelLaboratory
-from langchain_google_genai import ChatGoogleGenerativeAI
-from langchain_openai import ChatOpenAI
-from langchain_anthropic import ChatAnthropic
+from langchain_openrouter import ChatOpenRouter
 from langchain_community.llms import Ollama
 import warnings
 import readline
 warnings.simplefilter("ignore")
 
-llms = [
+model_names = [ 
 #    To instantiate an Ollama level
-#    Ollama( model="llama2", base_url="http://35.236.12.22:11434"),
-    ChatGoogleGenerativeAI(model=os.getenv("GOOGLE_MODEL")),
-    ChatOpenAI(model=os.getenv("OPENAI_MODEL")),
-    ChatAnthropic(model=os.getenv("ANTHROPIC_MODEL"))
+#    Ollama( model="llama2", base_url="http://w.x.y.z:11434"),
+    "google/gemini-2.5-flash", 
+    "google/gemini-2.5-flash", 
+    "google/gemini-2.5-flash" 
 ]
+
+llms = [ChatOpenRouter(model=name) for name in model_names]
 model_lab = ModelLaboratory.from_llms(llms)
 print("Welcome.  Type a prompt and I will query several LLMs to answer it. A blank line exits.")
 

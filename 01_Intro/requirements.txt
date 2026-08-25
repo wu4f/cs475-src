@@ -1,7 +1,4 @@
 langchain
 langchain-classic
 langchain-community
-langchain_google_genai
-langchain_openai
-langchain-anthropic
-langchain-xai
+langchain-openrouter
