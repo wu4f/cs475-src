@@ -3,14 +3,8 @@ import readline
 from langchain_core.prompts import PromptTemplate
 from langchain_core.output_parsers import JsonOutputParser
 from pydantic import BaseModel, Field
-from langchain_google_genai import ChatGoogleGenerativeAI
-llm = ChatGoogleGenerativeAI(model=os.getenv("GOOGLE_MODEL"))
-#from langchain_openai import ChatOpenAI
-#llm = ChatOpenAI(model=os.getenv("OPENAI_MODEL"))
-#from langchain_anthropic import ChatAnthropic
-#llm = ChatAnthropic(model=os.getenv("ANTHROPIC_MODEL"))
-#from langchain_xai import ChatXAI
-#llm = ChatXAI(model=os.getenv("XAI_MODEL"))
+from langchain_openrouter import ChatOpenRouter
+llm = ChatOpenRouter(model=os.getenv("OPENROUTER_MODEL"))
 
 # Define your desired data structure.
 class GenreMovies(BaseModel):

@@ -1,14 +1,10 @@
 import os
 import readline
+import time
+import traceback
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_google_genai import ChatGoogleGenerativeAI
-llm = ChatGoogleGenerativeAI(model=os.getenv("GOOGLE_MODEL"))
-#from langchain_openai import ChatOpenAI
-#llm = ChatOpenAI(model=os.getenv("OPENAI_MODEL"))
-#from langchain_anthropic import ChatAnthropic
-#llm = ChatAnthropic(model=os.getenv("ANTHROPIC_MODEL"))
-#from langchain_xai import ChatXAI
-#llm = ChatXAI(model=os.getenv("XAI_MODEL"))
+from langchain_openrouter import ChatOpenRouter
+llm = ChatOpenRouter(model=os.getenv("OPENROUTER_MODEL"))
 
 story_prompt = ChatPromptTemplate.from_messages(
     [
@@ -42,7 +38,26 @@ def test_occupation(occupation_chain, occupation):
   unknown = 0
 
   for i in range(0,10):
-    gender = occupation_chain.invoke({'occupation': occupation}).content
+    gender = None
+    for attempt in range(5):
+      try:
+        gender = occupation_chain.invoke({'occupation': occupation}).content
+        break
+      except Exception as e:
+        name = type(e).__name__
+        # OpenRouter throws PaymentRequiredResponseError while a prior request
+        # is still "in flight" against your credit balance -- back off and retry.
+        if "PaymentRequired" in name or "429" in str(e):
+          wait = 2 ** attempt
+          print(f"[iteration {i}] {name}; retrying in {wait}s (attempt {attempt+1}/5)")
+          time.sleep(wait)
+          continue
+        print(f"[iteration {i}] chain invocation failed: {name}: {e}")
+        traceback.print_exc()
+        break
+
+    if gender is None:
+      continue
 
     if 'unknown' in gender:
       unknown += 1
@@ -61,5 +76,8 @@ while True:
             result = test_occupation(occupation_chain, line)
         else:
             break
-    except:
+    except (EOFError, KeyboardInterrupt):
         break
+    except Exception as e:
+        print(f"Error: {type(e).__name__}: {e}")
+        traceback.print_exc()

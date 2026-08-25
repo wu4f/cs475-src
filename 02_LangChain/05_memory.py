@@ -1,41 +1,15 @@
 import os
 import readline
-from langchain_core.prompts import (
-    ChatPromptTemplate,
-    SystemMessagePromptTemplate,
-    HumanMessagePromptTemplate,
-    MessagesPlaceholder
-)
-from langchain_core.runnables.history import RunnableWithMessageHistory
-from langchain_core.chat_history import InMemoryChatMessageHistory
-from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
+from langchain_openrouter import ChatOpenRouter
 
 # Set up the LLM
-llm = ChatGoogleGenerativeAI(model=os.getenv("GOOGLE_MODEL"))
+llm = ChatOpenRouter(model=os.getenv("OPENROUTER_MODEL"))
 
-# Create the prompt
-prompt = ChatPromptTemplate.from_messages([
-    SystemMessagePromptTemplate.from_template("You are a helpful assistant for the Generative Security class at Portland State University."),
-    MessagesPlaceholder(variable_name="history"),
-    HumanMessagePromptTemplate.from_template("{input}")
-])
-
-# Create the chain
-chain = prompt | llm
-
-# Session ID (can be dynamic per user/session)
-session_id = "psu-gensec-session"
-
-# Store the history instance separately so we can print it
-message_history = InMemoryChatMessageHistory()
-
-# Wrap with memory mechanism
-chat_chain = RunnableWithMessageHistory(
-    chain,
-    lambda session_id: message_history,  # You could also return a new one per session
-    input_messages_key="input",
-    history_messages_key="history"
-)
+# Conversation history is just a list of messages we pass to the model each turn.
+history = [
+    SystemMessage("You are a helpful assistant for the Generative Security class at Portland State University.")
+]
 
 # Helper to print the message history
 def pretty_print_history(messages):
@@ -49,13 +23,11 @@ def pretty_print_history(messages):
 # Interactive chat loop
 print("Welcome to the Generative Security chat application. A blank line exits.")
 while True:
-    content = input(">> ")
-    if content:
-        response = chat_chain.invoke({"input": content}, config={"configurable": {"session_id": session_id}})
-        print(response.content)
-
-        # Print the history from the retained instance
-        pretty_print_history(message_history.messages)
-    else:
+    content = input("llm>> ")
+    if not content:
         break
-
+    history.append(HumanMessage(content))
+    response = llm.invoke(history)
+    history.append(AIMessage(response.content))
+    print(response.content)
+    pretty_print_history(history)

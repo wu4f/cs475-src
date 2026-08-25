@@ -20,7 +20,7 @@ def summarize_url(url):
 # url = "https://krebsonsecurity.com/2024/02/arrests-in-400m-sim-swap-tied-to-heist-at-ftx/"
 print("Welcome to my URL summarizer.  Enter a URL about a security incident and I will summarize the security issue it involves.  A blank line exits.")
 while True:
-    content = input(">> ")
+    content = input("llm>> ")
     if content:
         result = summarize_url(content)
         print(result.content)
