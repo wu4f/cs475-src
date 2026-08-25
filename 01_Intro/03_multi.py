@@ -10,8 +10,13 @@ model_names = [
 #    To instantiate an Ollama level
 #    Ollama( model="llama2", base_url="http://w.x.y.z:11434"),
     "google/gemini-2.5-flash", 
-    "google/gemini-2.5-flash", 
-    "google/gemini-2.5-flash" 
+    "google/gemini-3.5-flash", 
+    "google/gemini-3.7-flash", 
+#    Other providers (uncomment if you have access):
+#    "anthropic/claude-haiku-4.5",
+#    "anthropic/claude-sonnet-4.5",
+#    "openai/gpt-5-mini",
+#    "meta-llama/llama-3.3-70b-instruct",
 ]
 
 llms = [ChatOpenRouter(model=name) for name in model_names]
