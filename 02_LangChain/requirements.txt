@@ -1,5 +1,4 @@
 langchain
 langchain_openrouter
-langchain_openai
 bs4
 requests
