@@ -4,14 +4,21 @@ from langchain_classic import hub
 from langchain_chroma import Chroma
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.runnables import RunnablePassthrough
-from langchain_google_genai import ChatGoogleGenerativeAI, GoogleGenerativeAIEmbeddings
+from langchain_openrouter import ChatOpenRouter
+from langchain_openai import OpenAIEmbeddings
 import chainlit as cl
 
-llm = ChatGoogleGenerativeAI(model=os.getenv("GOOGLE_MODEL"))
+llm = ChatOpenRouter(model=os.getenv("OPENROUTER_MODEL"))
 
 vectorstore = Chroma(
      persist_directory="./rag_data/.chromadb",
-     embedding_function=GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-001", task_type="retrieval_query")
+     embedding_function=OpenAIEmbeddings(
+         model=os.getenv("OPENROUTER_EMBEDDING_MODEL", "google/gemini-embedding-001"),
+         openai_api_key=os.getenv("OPENROUTER_API_KEY"),
+         openai_api_base="https://openrouter.ai/api/v1",
+         model_kwargs={"encoding_format": "float"},
+         check_embedding_ctx_length=False,
+     )
 )
 
 retriever = vectorstore.as_retriever()
@@ -44,7 +51,4 @@ async def on_message(message: cl.Message):
     user_query = message.content
     answer = rag_chain.invoke(user_query)
     await cl.Message(content=answer).send()
-
-if __name__ == "__main__":
-    cl.run()
 

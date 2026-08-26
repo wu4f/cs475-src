@@ -1,9 +1,16 @@
+import os
 from langchain_chroma import Chroma
-from langchain_google_genai import GoogleGenerativeAIEmbeddings
+from langchain_openai import OpenAIEmbeddings
 import readline
 
 vectorstore = Chroma(
-    embedding_function=GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-001", task_type="retrieval_query"),
+    embedding_function=OpenAIEmbeddings(
+        model=os.getenv("OPENROUTER_EMBEDDING_MODEL", "google/gemini-embedding-001"),
+        openai_api_key=os.getenv("OPENROUTER_API_KEY"),
+        openai_api_base="https://openrouter.ai/api/v1",
+        model_kwargs={"encoding_format": "float"},
+        check_embedding_ctx_length=False,
+    ),
     persist_directory="./rag_data/.chromadb"
 )
 

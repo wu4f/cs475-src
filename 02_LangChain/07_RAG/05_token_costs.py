@@ -1,7 +1,7 @@
 import readline
 import os
-from langchain_google_genai import ChatGoogleGenerativeAI
-llm = ChatGoogleGenerativeAI(model=os.getenv("GOOGLE_MODEL"))
+from langchain_openrouter import ChatOpenRouter
+llm = ChatOpenRouter(model=os.getenv("OPENROUTER_MODEL"))
 
 def calculate_completion_cost(query):
     # Cost per million tokens
@@ -12,9 +12,10 @@ def calculate_completion_cost(query):
     per_token_input_cost = INPUT_TOKEN_COST_PER_MILLION / 1000000
     per_token_output_cost = OUTPUT_TOKEN_COST_PER_MILLION / 1000000
 
-    prompt_tokens = llm.get_num_tokens(query)
     response = llm.invoke(query)
-    output_tokens = llm.get_num_tokens(response.content)
+    usage = response.usage_metadata or {}
+    prompt_tokens = usage.get("input_tokens", 0)
+    output_tokens = usage.get("output_tokens", 0)
     total_cost = prompt_tokens * per_token_input_cost + output_tokens * per_token_output_cost
     print(f"-----Output response-----\n {response.content}")
     print(f"-----Token estimation and cost calculation-----")

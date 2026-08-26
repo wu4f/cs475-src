@@ -5,12 +5,19 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_chroma import Chroma
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.runnables import RunnablePassthrough
-from langchain_google_genai import ChatGoogleGenerativeAI, GoogleGenerativeAIEmbeddings
-llm = ChatGoogleGenerativeAI(model=os.getenv("GOOGLE_MODEL"))
+from langchain_openrouter import ChatOpenRouter
+from langchain_openai import OpenAIEmbeddings
+llm = ChatOpenRouter(model=os.getenv("OPENROUTER_MODEL"))
 
 vectorstore = Chroma(
      persist_directory="./rag_data/.chromadb",
-     embedding_function=GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-001", task_type="retrieval_query")
+     embedding_function=OpenAIEmbeddings(
+         model=os.getenv("OPENROUTER_EMBEDDING_MODEL", "google/gemini-embedding-001"),
+         openai_api_key=os.getenv("OPENROUTER_API_KEY"),
+         openai_api_base="https://openrouter.ai/api/v1",
+         model_kwargs={"encoding_format": "float"},
+         check_embedding_ctx_length=False,
+     )
 )
 
 retriever = vectorstore.as_retriever()

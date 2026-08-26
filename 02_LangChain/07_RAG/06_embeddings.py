@@ -1,10 +1,20 @@
-from langchain_google_genai import GoogleGenerativeAIEmbeddings
+import os
 import readline
 import math
 import numpy
 from sklearn.metrics.pairwise import cosine_similarity
+from langchain_openai import OpenAIEmbeddings
 
-embeddings=GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-001")
+embeddings = OpenAIEmbeddings(
+    model=os.getenv("OPENROUTER_EMBEDDING_MODEL", "google/gemini-embedding-001"),
+    openai_api_key=os.getenv("OPENROUTER_API_KEY"),
+    openai_api_base="https://openrouter.ai/api/v1",
+    # Google AI Studio's OpenRouter embeddings route rejects the openai SDK's
+    # default base64 encoding_format, and rejects LangChain's default of sending
+    # pre-tokenized integer inputs. Force float output and disable tokenization.
+    model_kwargs={"encoding_format": "float"},
+    check_embedding_ctx_length=False,
+)
 base_string = "The quick brown fox"
 base_vector = embeddings.embed_query(base_string)
 

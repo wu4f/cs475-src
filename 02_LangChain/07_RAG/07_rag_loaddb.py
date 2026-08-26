@@ -1,13 +1,26 @@
+import os
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_community.document_loaders import AsyncHtmlLoader, DirectoryLoader, TextLoader, PyPDFDirectoryLoader, Docx2txtLoader, UnstructuredMarkdownLoader, WikipediaLoader, ArxivLoader, CSVLoader, GithubFileLoader
 from langchain_core.documents import Document
 from youtube_transcript_api import YouTubeTranscriptApi
 from langchain_chroma import Chroma
-from langchain_google_genai import GoogleGenerativeAIEmbeddings
+from langchain_openai import OpenAIEmbeddings
 import readline
+import wikipedia
+
+# Wikipedia rate-limits the wikipedia package's generic default User-Agent,
+# returning a 429 plain-text response that breaks WikipediaLoader with a
+# JSONDecodeError. Reuse the USER_AGENT env var students already export.
+wikipedia.set_user_agent(os.environ["USER_AGENT"])
 
 vectorstore = Chroma(
-    embedding_function=GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-001", task_type="retrieval_query"),
+    embedding_function=OpenAIEmbeddings(
+        model=os.getenv("OPENROUTER_EMBEDDING_MODEL", "google/gemini-embedding-001"),
+        openai_api_key=os.getenv("OPENROUTER_API_KEY"),
+        openai_api_base="https://openrouter.ai/api/v1",
+        model_kwargs={"encoding_format": "float"},
+        check_embedding_ctx_length=False,
+    ),
     persist_directory="./rag_data/.chromadb"
 )
 

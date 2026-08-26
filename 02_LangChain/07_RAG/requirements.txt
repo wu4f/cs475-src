@@ -1,7 +1,8 @@
 langchain
 chainlit
 langchain-chroma
-langchain_google_genai
+langchain_openrouter
+langchain_openai
 bs4
 langchain-community
 langchain-experimental

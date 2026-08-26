@@ -2,12 +2,8 @@ import os
 import time
 from langchain_community.document_loaders import AsyncHtmlLoader
 from langchain_community.document_transformers import BeautifulSoupTransformer
-from langchain_google_genai import ChatGoogleGenerativeAI
-llm = ChatGoogleGenerativeAI(model=os.getenv("GOOGLE_MODEL"),temperature=0)
-#from langchain_openai import ChatOpenAI
-#llm = ChatOpenAI(model=os.getenv("OPENAI_MODEL"))
-#from langchain_anthropic import ChatAnthropic
-#llm = ChatAnthropic(model=os.getenv("ANTHROPIC_MODEL"))
+from langchain_openrouter import ChatOpenRouter
+llm = ChatOpenRouter(model=os.getenv("OPENROUTER_MODEL"), temperature=0)
 
 def query_page(content):
    print(f"Content size: {len(content)}")
