@@ -39,7 +39,7 @@ Pick a model when prompted, then ask questions about:
 - email addresses
 - CVE or CWE identifiers
 
-For email addresses, the orchestrator skill will run the DNS, URL, and email checks in order.
+In the lab, you will have the agent create a composed skill that runs the DNS, URL, and email checks in order for an email address.
 
 ## Skills
 
@@ -50,6 +50,5 @@ The agent loads local skills from `skills/`:
 - `url-intelligence`
 - `email-intelligence`
 - `app-intelligence`
-- `threat-intel-email-orchestrator`
 
 Each skill runs a local Python helper script under its own `scripts/` directory.

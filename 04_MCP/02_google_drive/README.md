@@ -9,7 +9,7 @@ gcloud services enable drive.googleapis.com
 - Create an OAuth Client ID for application type "Desktop App" https://console.cloud.google.com/apis/credentials/oauthclient.
 - Upload the resulting JSON file to cloud shell.
 ```
-gcloud compute scp client_secret_*.json course-vm:/home/youruser/cs410g-src/05_ModelContextProtocol/02_google_drive/credentials.json
+gcloud compute scp client_secret_*.json course-vm:/home/youruser/cs475-src/04_MCP/02_google_drive/credentials.json
 ```
 
 On course-vm run `python auth.py` and open the URL. Once authorized you should see a list of Google Drive files in your console to confirm it's working.
