@@ -1,0 +1,6 @@
+langchain
+langchain-classic
+langchain-community
+langchain-openrouter
+bs4
+requests
