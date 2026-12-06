@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+.ruff_cache/
+.fast-agent/
+fastagent.secrets.yaml
+fast-agent.secrets.yaml
+.env
+pcap/capture_*.pcap

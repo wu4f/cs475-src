@@ -1,0 +1,18 @@
+skills:
+  directories: ["skills"]
+session_history: false
+git_aware: false
+ptc:
+  enabled: false
+plugins:
+  enabled: []
+otel:
+  enabled: false
+logger:
+  type: console
+  show_tools: false
+  show_chat: true
+  progress_display: false
+  streaming: none
+shell_execution:
+  timeout_seconds: 30
