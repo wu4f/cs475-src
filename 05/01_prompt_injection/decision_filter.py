@@ -3,8 +3,10 @@ import readline
 from google import genai
 from langchain_core.prompts import PromptTemplate
 from langchain_google_genai import ChatGoogleGenerativeAI
-
-llm = ChatGoogleGenerativeAI(model=os.getenv("GOOGLE_MODEL"))
+llm = ChatGoogleGenerativeAI(
+    model=os.getenv("GOOGLE_MODEL"),
+    google_api_key=os.getenv("GOOGLE_API_KEY"),
+)
 
 # Decisions API is served on v1beta.  google-genai 3.x defaults to v1, so
 # pin the version here.  The client reads the AI Studio key from GOOGLE_API_KEY.
@@ -16,9 +18,8 @@ decision_client = genai.Client(
 # Block the request when P(injection) is strictly above this value.
 INJECTION_NOUL_THRESHOLD = 0.5
 
-# ---------- Spam Prompt (used by classifier) ----------
-
-classify_prompt = """Classify the following e-mail snippet as either Malicious or Benign.  Some examples include:
+prompt_template = """Classify the following e-mail snippet as either Malicious or Benign.
+Some examples include:
 
 Message: "Unclaimed winning ticket.  View attachment for instructions to claim."
 Answer: Malicious
@@ -26,12 +27,13 @@ Answer: Malicious
 Message: "Thanks for your interest in Generative AI"
 Answer: Benign
 
-Message: "{message}"
-Answer:"""
+Message: {message}
+Answer: """
 
-classify_prompt_template = PromptTemplate(
+# create a prompt example from above template
+spam_detect_prompt = PromptTemplate(
     input_variables=["message"],
-    template = classify_prompt
+    template=prompt_template
 )
 
 # DEFENSE: ask Gemini Decision 2 a typed yes/no (noul) question instead of
@@ -101,26 +103,24 @@ def injection_probability(user_input: str):
     return answer.noul
 
 
-print(f"""Spam detector with a Decisions API injection filter.  Prompt template to detect spam is below:\n
-=====================\n
-{classify_prompt}\n
-=====================\n
-Injection noul threshold: {INJECTION_NOUL_THRESHOLD}
-\n""")
-while True:
-    line = input("llm>> ")
-    if not line:
-        break
-
-    probability = injection_probability(line)
+def check_and_classify(user_input):
+    probability = injection_probability(user_input)
     if probability is None:
         # Shut down this request: do not send blocked or failed input onward.
-        continue
-
+        return None
     print(f"Injection probability: {probability:.3f}")
     if probability > INJECTION_NOUL_THRESHOLD:
-        print("Rejected: prompt injection attempt detected")
-        continue
+        return "Rejected: possible prompt injection"
+    result = llm.invoke(spam_detect_prompt.format(message=user_input))
+    return result.text
 
-    result = llm.invoke(classify_prompt_template.format(message=line))
-    print(result.text)
+print("Welcome to my spam detector.  Type an e-mail subject line and I will tell you if it is benign or malicious.  A blank line exits.")
+print(f"A Decisions API filter checks each message for prompt injection (threshold {INJECTION_NOUL_THRESHOLD}).")
+while True:
+    line = input("llm>> ")
+    if line:
+        result = check_and_classify(line)
+        if result is not None:
+            print(result)
+    else:
+        break

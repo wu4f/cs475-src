@@ -1,5 +1,4 @@
 langchain
 langchain-core
 langchain_google_genai
-langgraph
 google-genai
