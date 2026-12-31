@@ -23,6 +23,6 @@ while True:
     content = input("llm>> ")
     if content:
         result = summarize_url(content)
-        print(result.content)
+        print(result.text)
     else:
         break

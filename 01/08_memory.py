@@ -1,6 +1,6 @@
 import os
 import readline
-from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
+from langchain_core.messages import SystemMessage, HumanMessage
 from langchain_openrouter import ChatOpenRouter
 
 # Set up the LLM
@@ -17,7 +17,7 @@ def pretty_print_history(messages):
     print("  =======")
     for i, msg in enumerate(messages, start=1):
         role = "User" if msg.type == "human" else ("Assistant" if msg.type == "ai" else "System")
-        print(f"  {i}. {role}: {msg.content}")
+        print(f"  {i}. {role}: {msg.text}")
     print("  =======")
 
 # Interactive chat loop
@@ -28,6 +28,6 @@ while True:
         break
     history.append(HumanMessage(content))
     response = llm.invoke(history)
-    history.append(AIMessage(response.content))
-    print(response.content)
+    history.append(response)
+    print(response.text)
     pretty_print_history(history)

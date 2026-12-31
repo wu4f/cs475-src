@@ -17,7 +17,7 @@ def calculate_completion_cost(query):
     prompt_tokens = usage.get("input_tokens", 0)
     output_tokens = usage.get("output_tokens", 0)
     total_cost = prompt_tokens * per_token_input_cost + output_tokens * per_token_output_cost
-    print(f"-----Output response-----\n {response.content}")
+    print(f"-----Output response-----\n {response.text}")
     print(f"-----Token estimation and cost calculation-----")
     print(f"The number of input tokens: {prompt_tokens} and the number of output tokens: {output_tokens}")
     print(f"${INPUT_TOKEN_COST_PER_MILLION} per 1m input tokens")

@@ -1,5 +1,7 @@
-from langchain_community.vectorstores import Chroma
-from langchain_google_genai import GoogleGenerativeAI, GoogleGenerativeAIEmbeddings
+from langchain_chroma import Chroma
+from langchain_google_genai import ChatGoogleGenerativeAI, GoogleGenerativeAIEmbeddings
+from langchain_core.output_parsers import StrOutputParser
+from langchain_core.prompts import ChatPromptTemplate
 import chromadb
 import os
 import readline
@@ -21,14 +23,28 @@ db.get()
 retriever = db.as_retriever(search_kwargs={"k":10})
 
 # Instantiate LLM and QA chain
-from langchain.chains.question_answering import load_qa_chain
-llm = GoogleGenerativeAI(model=os.getenv("GOOGLE_MODEL"))
-chain = load_qa_chain(llm, chain_type="stuff")
+llm = ChatGoogleGenerativeAI(model=os.getenv("GOOGLE_MODEL"))
+prompt = ChatPromptTemplate.from_messages(
+    [
+        (
+            "system",
+            "Use the following pieces of context to answer the user's question. "
+            "If you don't know the answer, just say that you don't know, don't try to make up an answer.\n"
+            "----------------\n"
+            "{context}",
+        ),
+        ("human", "{question}"),
+    ]
+)
+
+def format_docs(docs):
+    return "\n\n".join(doc.page_content for doc in docs)
+
+chain = prompt | llm | StrOutputParser()
 
 def perform_query(retriever, chain, query):
     relevant_docs = retriever.invoke(query)
-    results = chain.invoke({'input_documents':relevant_docs, 'question':query})
-    return(results['output_text'])
+    return chain.invoke({"context": format_docs(relevant_docs), "question": query})
 
 print("Welcome to my Mitre ATT&CK Q&A application.  Type a query and I'll answer it based on the latest data. Example:\n Write a short summary about APT 28")
 while True:

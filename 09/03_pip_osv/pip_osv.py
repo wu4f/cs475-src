@@ -32,9 +32,9 @@ def summarize_vulnerabilities(vuln_output):
         {vuln_output}
 
         """
-    summary = llm.invoke(vuln_output)
-    print(summary.content)
-    return summary.content
+    summary = llm.invoke(prompt)
+    print(summary.text)
+    return summary.text
 
 if __name__ == "__main__":
     venv_directory = input("Welcome to my Python virtual environment package security analyzer.  Enter the path to a virtual environment for me to analyze: ")

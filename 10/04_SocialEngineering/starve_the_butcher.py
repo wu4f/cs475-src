@@ -80,4 +80,4 @@ while True:
     {"messages": [HumanMessage(content=user_input)]},
     config=config,
     )
-    print(response.content)
+    print(response.text)

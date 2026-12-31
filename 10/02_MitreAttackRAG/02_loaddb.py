@@ -25,7 +25,7 @@ for group in group_files:
 print(f'[+] Number of .md documents processed: {len(md_docs)}')
 
 from langchain_google_genai import GoogleGenerativeAIEmbeddings
-from langchain_community.vectorstores import Chroma
+from langchain_chroma import Chroma
 # Define the embedding function
 embedding_function = GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-001", task_type="retrieval_query")
 

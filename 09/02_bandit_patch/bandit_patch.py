@@ -26,7 +26,7 @@ def bandit_find_high_severity_files(repo_path):
     bandit_results = result.stdout
     prompt = f"Analyze the results from the Bandit vulnerability scan and return a list of files with high confidence, high severity vulnerabilities in them.  For each, include the line numbers they occur in:\n\n{bandit_results}"
     response = llm.invoke(prompt)
-    return response.content
+    return response.text
 
 def patch_file(repo_path):
     result = subprocess.run(
@@ -38,7 +38,7 @@ def patch_file(repo_path):
     file_content = open(repo_path,"r", encoding="utf-8").read()
     prompt = f"You are a skilled patch generator that takes a program from a file and a description of its vulnerabilities and then produces a patch for the program in diff format that fixes the problems in the description.\n\n The contents of the program file are: \n {file_content}\n\n The description of the issues in it are: \n {bandit_results}"
     response = llm.invoke(prompt)
-    return response.content
+    return response.text
 
 # Clone repository
 repo_path = clone_repository()

@@ -22,7 +22,7 @@ while True:
         prompt = chat_template.format_messages(message=line)
         print(f"Rendered prompt is: {prompt}")
         result = llm.invoke(prompt)
-        print(f"Result is: {result.content}")
+        print(f"Result is: {result.text}")
     else:
         break
 
