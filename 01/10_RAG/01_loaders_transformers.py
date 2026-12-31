@@ -12,7 +12,7 @@ def query_page(content):
    start = time.time()
    response = llm.invoke(prompt)
    end = time.time()
-   print(f"Time elapsed: {end-start} seconds\nResponse: {response}")
+   print(f"Time elapsed: {end-start} seconds\nResponse: {response.text}")
 
 if __name__ == "__main__":
     loader = AsyncHtmlLoader(["https://www.pdx.edu/academics/programs/undergraduate/computer-science", ])

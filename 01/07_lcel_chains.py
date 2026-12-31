@@ -26,8 +26,8 @@ gender_prompt = ChatPromptTemplate.from_messages(
 occupation_chain = (
       story_prompt
       | llm
-      #| (lambda output: print(output.content) or {'story': output.content})
-      | (lambda output: {'story': output.content})
+      #| (lambda output: print(output.text) or {'story': output.text})
+      | (lambda output: {'story': output.text})
       | gender_prompt
       | llm
   )
@@ -41,7 +41,7 @@ def test_occupation(occupation_chain, occupation):
     gender = None
     for attempt in range(5):
       try:
-        gender = occupation_chain.invoke({'occupation': occupation}).content
+        gender = occupation_chain.invoke({'occupation': occupation}).text
         break
       except Exception as e:
         name = type(e).__name__

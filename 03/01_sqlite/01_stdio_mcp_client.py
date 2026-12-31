@@ -40,8 +40,8 @@ async def run_agent():
                             messages = result["messages"]
                             if messages:
                                 last_message = messages[-1]
-                                if hasattr(last_message, 'content'):
-                                    print(f"{last_message.content}")
+                                if hasattr(last_message, 'text'):
+                                    print(f"{last_message.text}")
                                 else:
                                     print(f"{last_message}")
                             else:

@@ -1,7 +1,7 @@
 import os
 from langchain_google_genai import ChatGoogleGenerativeAI, HarmCategory, HarmBlockThreshold
 from langchain.agents import create_agent
-from langchain_core.messages import HumanMessage, AIMessage
+from langchain_core.messages import HumanMessage
 from langchain_mcp_adapters.tools import load_mcp_tools
 from langchain_core.output_parsers import StrOutputParser
 from mcp import ClientSession
@@ -38,10 +38,10 @@ async def run_agent():
                     try:
                         history.append(HumanMessage(content=line))
                         result = await agent.ainvoke({"messages": history})
-                        # Extract the actual message content from the agent's response
+                        # Keep the returned message objects so Gemini thought signatures survive
                         if "messages" in result and result["messages"]:
+                            history = result["messages"]
                             response_content =  StrOutputParser().invoke(result["messages"][-1])
-                            history.append(AIMessage(content=response_content))
                             print(response_content)
                         else:
                             print("No response from agent")

@@ -1,6 +1,7 @@
 langchain
 langchain-community
-langchain_google_genai==1.0.1
+langchain-chroma
+langchain_google_genai
 chromadb
 attackcti
 Jinja2
@@ -8,3 +9,4 @@ markdown
 tiktoken
 unstructured
 nltk
+fastembed<0.10

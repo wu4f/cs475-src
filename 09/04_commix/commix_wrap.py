@@ -88,7 +88,7 @@ while True:
                     HumanMessage(content=line),
                    ]
                 })
-            print(result['messages'][-1].content)
+            print(result['messages'][-1].text)
         else:
             break
     except Exception as e:

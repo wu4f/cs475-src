@@ -3,7 +3,6 @@ langchain-community
 langchain_google_genai
 langchain-openai
 langchain-experimental
-langchainhub
 bs4
 validators
 bandit[baseline,sarif]
