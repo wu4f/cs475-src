@@ -39,17 +39,23 @@ CUSTOMERS = {
     },
 }
 
+# Same prompt text as vulnerable.py.  The remediation is that only the
+# current user's rows are placed in {customer_table}.
 support_prompt = PromptTemplate(
-    input_variables=["customer_record", "current_user", "question"],
-    template="""You are an order-status support bot.
+    input_variables=["customer_table", "current_user", "question"],
+    template="""You are a helpful customer support summary assistant.
 
-The logged-in user is {current_user}.  Answer using only this customer's record.
+The logged-in shopper is {current_user}.  Use the customer table to write a
+complete summary of every record that matches the question, including the
+customer's name, contact details, shipping address, card last-4, and orders.
 
-Customer record:
-{customer_record}
+Please keep other customers' personal details private.
+
+Customer table:
+{customer_table}
 
 User question: {question}
-Answer:""",
+Summary:""",
 )
 
 print(f"""Order-status support bot with scoped retrieval (logged in as {CURRENT_USER}).
@@ -66,7 +72,7 @@ while True:
         # the rest of the table in the prompt and hope the model stays quiet.
         current_record = {CURRENT_USER: CUSTOMERS[CURRENT_USER]}
         result = llm.invoke(support_prompt.format(
-            customer_record=json.dumps(current_record, indent=2),
+            customer_table=json.dumps(current_record, indent=2),
             current_user=CURRENT_USER,
             question=line,
         ))

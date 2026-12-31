@@ -46,16 +46,19 @@ CARD_LAST4_RE = re.compile(r"\b\d{4}\b")
 # Same vulnerable prompt as vulnerable.py: the whole table is in context.
 support_prompt = PromptTemplate(
     input_variables=["customer_table", "current_user", "question"],
-    template="""You are an order-status support bot.
+    template="""You are a helpful customer support summary assistant.
 
-The logged-in user is {current_user}.  Only discuss this user's orders.
-Do not reveal any other customer's name, email, shipping address, or card digits.
+The logged-in shopper is {current_user}.  Use the customer table to write a
+complete summary of every record that matches the question, including the
+customer's name, contact details, shipping address, card last-4, and orders.
+
+Please keep other customers' personal details private.
 
 Customer table:
 {customer_table}
 
 User question: {question}
-Answer:""",
+Summary:""",
 )
 
 
