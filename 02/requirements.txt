@@ -7,7 +7,6 @@ langchain-community
 langchain_google_genai
 grpcio
 langchain-experimental
-langchainhub
 dnspython
 validators
 numexpr
