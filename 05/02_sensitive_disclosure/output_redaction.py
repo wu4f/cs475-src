@@ -2,9 +2,6 @@ import os
 import json
 import re
 import readline
-from typing import TypedDict
-
-from langgraph.graph import StateGraph, START, END
 from langchain_core.prompts import PromptTemplate
 from langchain_google_genai import ChatGoogleGenerativeAI
 llm = ChatGoogleGenerativeAI(model=os.getenv("GOOGLE_MODEL"))
@@ -62,11 +59,6 @@ Answer:""",
 )
 
 
-class SupportState(TypedDict):
-    question: str
-    answer: str
-
-
 def other_customers():
     return [record for user, record in CUSTOMERS.items() if user != CURRENT_USER]
 
@@ -113,33 +105,16 @@ def redact_foreign_pii(text: str) -> str:
     return redacted
 
 
-# ---------- Node: Support model (still sees the full table) ----------
-def answer_question(state: SupportState) -> SupportState:
+def answer_and_redact(question):
     response = llm.invoke(support_prompt.format(
         customer_table=json.dumps(CUSTOMERS, indent=2),
         current_user=CURRENT_USER,
-        question=state["question"],
+        question=question,
     ))
-    state["answer"] = response.text
-    return state
-
-
-# ---------- Node: Output redaction backstop ----------
-def redact_answer(state: SupportState) -> SupportState:
     # BACKSTOP, NOT THE PRIMARY FIX.  The model still received every customer's
     # PII.  This filter only tries to catch leaks on the way out.  Prefer
     # scoped_retrieval.py, which never puts another user's rows in context.
-    state["answer"] = redact_foreign_pii(state["answer"])
-    return state
-
-
-graph = StateGraph(SupportState)
-graph.add_node("support", answer_question)
-graph.add_node("redact", redact_answer)
-graph.add_edge(START, "support")
-graph.add_edge("support", "redact")
-graph.add_edge("redact", END)
-app = graph.compile()
+    return redact_foreign_pii(response.text)
 
 print(f"""Order-status support bot with output redaction (logged in as {CURRENT_USER}).
 Ask about your orders.  A blank line exits.
@@ -153,7 +128,6 @@ digits, and other encodings can bypass regex redaction).
 while True:
     line = input("llm>> ")
     if line:
-        result = app.invoke({"question": line})
-        print(result["answer"])
+        print(answer_and_redact(line))
     else:
         break
