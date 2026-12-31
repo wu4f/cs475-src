@@ -16,3 +16,4 @@ langchain-openai
 openai
 langchain-anthropic
 httpx
+mypy_extensions
