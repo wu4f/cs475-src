@@ -24,10 +24,10 @@ for group in group_files:
 
 print(f'[+] Number of .md documents processed: {len(md_docs)}')
 
-from langchain_google_genai import GoogleGenerativeAIEmbeddings
+from langchain_community.embeddings import FastEmbedEmbeddings
 from langchain_chroma import Chroma
 # Define the embedding function
-embedding_function = GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-001", task_type="retrieval_query")
+embedding_function = FastEmbedEmbeddings(model_name="BAAI/bge-small-en-v1.5")
 
 # Load documents into Chroma and save it to disk
 vectorstore = Chroma.from_documents(md_docs, embedding_function, collection_name="groups_collection", persist_directory=f"{current_directory}/.chromadb")

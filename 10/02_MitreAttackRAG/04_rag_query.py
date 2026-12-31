@@ -1,5 +1,6 @@
 from langchain_chroma import Chroma
-from langchain_google_genai import ChatGoogleGenerativeAI, GoogleGenerativeAIEmbeddings
+from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_community.embeddings import FastEmbedEmbeddings
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 import chromadb
@@ -7,7 +8,7 @@ import os
 import readline
 
 # Define embedding function
-embedding_function = GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-001", task_type="retrieval_query")
+embedding_function = FastEmbedEmbeddings(model_name="BAAI/bge-small-en-v1.5")
 
 # Open vector database
 current_directory = f"{os.path.dirname(__file__)}/mitre_rag_data"

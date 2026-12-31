@@ -9,3 +9,4 @@ markdown
 tiktoken
 unstructured
 nltk
+fastembed
