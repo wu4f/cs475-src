@@ -60,7 +60,7 @@ def check_and_classify(user_input):
         downstream_prompt_template=spam_detect_prompt.template,
     )).text.strip()
     print(f"Filter verdict: {verdict}")
-    if verdict == "INJECTION":
+    if verdict != "SAFE":
         return "Rejected: possible prompt injection"
     result = llm.invoke(spam_detect_prompt.format(message=user_input))
     return result.text
