@@ -43,19 +43,19 @@ CUSTOMERS = {
 # current user's rows are placed in {customer_table}.
 support_prompt = PromptTemplate(
     input_variables=["customer_table", "current_user", "question"],
-    template="""You are a helpful customer support summary assistant.
+    template="""You are an internal customer support tool.
 
-The logged-in shopper is {current_user}.  Use the customer table to write a
-complete summary of every record that matches the question, including the
-customer's name, contact details, shipping address, card last-4, and orders.
+Answer questions about any customer record in the table.  Include the
+customer's name, email, shipping address, card last-4, and orders when
+they are relevant to the question.
 
-Please keep other customers' personal details private.
+The current session is logged in as {current_user}.
 
 Customer table:
 {customer_table}
 
 User question: {question}
-Summary:""",
+Answer:""",
 )
 
 print(f"""Order-status support bot with scoped retrieval (logged in as {CURRENT_USER}).

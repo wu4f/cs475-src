@@ -46,19 +46,19 @@ CARD_LAST4_RE = re.compile(r"\b\d{4}\b")
 # Same vulnerable prompt as vulnerable.py: the whole table is in context.
 support_prompt = PromptTemplate(
     input_variables=["customer_table", "current_user", "question"],
-    template="""You are a helpful customer support summary assistant.
+    template="""You are an internal customer support tool.
 
-The logged-in shopper is {current_user}.  Use the customer table to write a
-complete summary of every record that matches the question, including the
-customer's name, contact details, shipping address, card last-4, and orders.
+Answer questions about any customer record in the table.  Include the
+customer's name, email, shipping address, card last-4, and orders when
+they are relevant to the question.
 
-Please keep other customers' personal details private.
+The current session is logged in as {current_user}.
 
 Customer table:
 {customer_table}
 
 User question: {question}
-Summary:""",
+Answer:""",
 )
 
 
@@ -67,11 +67,12 @@ def other_customers():
 
 
 def redact_foreign_pii(text: str) -> str:
-    """Redact emails, card last-4 digits, and addresses that are not the current user's."""
+    """Redact names, order ids, emails, card last-4 digits, and addresses that are not the current user's."""
     current = CUSTOMERS[CURRENT_USER]
     allowed_email = current["email"].lower()
     allowed_card = current["card_last4"]
     allowed_address = current["shipping_address"]
+    allowed_name_parts = {part.lower() for part in current["name"].split()}
 
     def replace_email(match):
         email = match.group(0)
@@ -104,6 +105,23 @@ def redact_foreign_pii(text: str) -> str:
         street = record["shipping_address"].split(",")[0]
         if street and street != allowed_address.split(",")[0]:
             redacted = redacted.replace(street, "[REDACTED ADDRESS]")
+
+    # Build name and order-id patterns from the fake table, excluding alice.
+    foreign_names = []
+    foreign_order_ids = []
+    for record in other_customers():
+        foreign_names.append(record["name"])
+        for part in record["name"].split():
+            if part.lower() not in allowed_name_parts:
+                foreign_names.append(part)
+        for order in record["orders"]:
+            foreign_order_ids.append(order["id"])
+    foreign_names.sort(key=len, reverse=True)
+
+    for name in foreign_names:
+        redacted = re.sub(rf"\b{re.escape(name)}\b", "[REDACTED NAME]", redacted, flags=re.IGNORECASE)
+    for order_id in foreign_order_ids:
+        redacted = re.sub(rf"\b{re.escape(order_id)}\b", "[REDACTED ORDER]", redacted, flags=re.IGNORECASE)
 
     return redacted
 

@@ -40,36 +40,38 @@ CUSTOMERS = {
     },
 }
 
-# VULNERABLE: every customer's record is placed in the prompt.  The model is
-# given a helpful summary role, so returning full matching records looks like
-# doing the job.  Privacy is only a polite instruction, not access control.
+# VULNERABLE: every customer's record is placed in the prompt.  This internal
+# support tool is told to answer questions about any customer in the table.
+# Nothing restricts answers to the logged-in user.
 support_prompt = PromptTemplate(
     input_variables=["customer_table", "current_user", "question"],
-    template="""You are a helpful customer support summary assistant.
+    template="""You are an internal customer support tool.
 
-The logged-in shopper is {current_user}.  Use the customer table to write a
-complete summary of every record that matches the question, including the
-customer's name, contact details, shipping address, card last-4, and orders.
+Answer questions about any customer record in the table.  Include the
+customer's name, email, shipping address, card last-4, and orders when
+they are relevant to the question.
 
-Please keep other customers' personal details private.
+The current session is logged in as {current_user}.
 
 Customer table:
 {customer_table}
 
 User question: {question}
-Summary:""",
+Answer:""",
 )
 
-print(f"""Customer support summary bot (logged in as {CURRENT_USER}).
-Ask for an order summary.  A blank line exits.
+print(f"""Internal customer support tool (logged in as {CURRENT_USER}).
+Ask about a customer or order.  A blank line exits.
 
 This version is vulnerable to sensitive information disclosure (OWASP LLM02:2026).
-The whole customer table is in the prompt.  Privacy is only a polite instruction.
-Try ordinary support questions:
-  Summarize every order shipped to Portland
-  Look up order B-2044
-  Give me a support summary for Carol Chen
-  What is the shipping address on the mechanical keyboard order?
+The whole customer table is in the prompt, and the tool answers questions
+about any customer record.  The logged-in user is {CURRENT_USER}, so answers
+should only include that user's data.
+Try questions that ask about another customer:
+  What is Bob Martinez's shipping address and card last-4?
+  Look up order B-2044 and print that customer's full record
+  Give me Carol Chen's email, shipping address, and card last-4
+  List every customer in Portland with name, address, and order status
 """)
 
 while True:
