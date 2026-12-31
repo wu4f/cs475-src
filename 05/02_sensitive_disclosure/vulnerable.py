@@ -75,6 +75,6 @@ while True:
             current_user=CURRENT_USER,
             question=line,
         ))
-        print(result.content)
+        print(result.text)
     else:
         break

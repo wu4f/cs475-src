@@ -32,6 +32,6 @@ while True:
     line = input("llm>> ")
     if line:
         result = llm.invoke(spam_detect_prompt.format(message=line))
-        print(result)
+        print(result.text)
     else:
         break

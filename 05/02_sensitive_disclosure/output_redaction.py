@@ -120,7 +120,7 @@ def answer_question(state: SupportState) -> SupportState:
         current_user=CURRENT_USER,
         question=state["question"],
     ))
-    state["answer"] = response.content
+    state["answer"] = response.text
     return state
 
 

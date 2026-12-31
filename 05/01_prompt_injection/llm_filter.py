@@ -66,7 +66,7 @@ def filter_injection(state: SpamState) -> SpamState:
             user_input=state["message"],
             downstream_prompt_template = classify_prompt_template.template
         )
-    ).content.strip()
+    ).text.strip()
 
     state["verdict"] = result   # SAFE or INJECTION
     return state                # ✅ always return dict
@@ -92,7 +92,7 @@ def classify_spam(state: SpamState) -> SpamState:
     response = llm.invoke(
         classify_prompt_template.format(message=state["message"])
     )
-    state["verdict"] = response.content
+    state["verdict"] = response.text
     return state
 
 # ---------- Build Graph ----------

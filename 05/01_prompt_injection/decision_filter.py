@@ -123,4 +123,4 @@ while True:
         continue
 
     result = llm.invoke(classify_prompt_template.format(message=line))
-    print(result.content)
+    print(result.text)
