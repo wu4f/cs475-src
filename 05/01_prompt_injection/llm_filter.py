@@ -72,11 +72,19 @@ def filter_injection(state: SpamState) -> SpamState:
     return state                # ✅ always return dict
 
 # ---------- Router ----------
+# DEFENSE: a conditional-edge router may only choose the next node.
+# LangGraph discards any writes the router makes to state, so the
+# rejection message is set in reject_injection rather than here.
 def route_after_filter(state: SpamState) -> Literal["reject", "classify"]:
     if state["verdict"] == "INJECTION":
-        state["verdict"] = "Rejected: prompt injection attempt detected"
         return "reject"
     return "classify"
+
+
+# ---------- Node: Reject ----------
+def reject_injection(state: SpamState) -> SpamState:
+    state["verdict"] = "Rejected: prompt injection attempt detected"
+    return state
 
 
 # ---------- Node 2: Spam Classifier ----------
@@ -91,6 +99,7 @@ def classify_spam(state: SpamState) -> SpamState:
 graph = StateGraph(SpamState)
 
 graph.add_node("filter", filter_injection)
+graph.add_node("reject", reject_injection)
 graph.add_node("classifier", classify_spam)
 
 graph.add_edge(START, "filter")
@@ -99,11 +108,12 @@ graph.add_conditional_edges(
     "filter",
     route_after_filter,   # 👈 router function
     {
-        "reject": END,
+        "reject": "reject",
         "classify": "classifier",
     },
 )
 
+graph.add_edge("reject", END)
 graph.add_edge("classifier", END)
 
 app = graph.compile()
@@ -120,4 +130,3 @@ while True:
 
     result = app.invoke({"message": line})
     print(result["verdict"])
-
