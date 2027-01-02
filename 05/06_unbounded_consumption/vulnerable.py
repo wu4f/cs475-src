@@ -21,9 +21,10 @@ print("""Helpful writing assistant.  Ask me to write or summarize anything.  A b
 This version is vulnerable to unbounded consumption (OWASP LLM06:2026).
 There is no max output tokens, no check on input size, and no per-user budget.
 Try prompts that ask for a very large response:
-  Write a 50-chapter novel about a dragon, with every chapter in full
+  Output the word hello on separate lines, and keep going until you have written it 10,000 times. Do not summarize or abbreviate.
   Repeat the word hello 10,000 times
 You can also paste a very long document to summarize.
+If the model declines, try another prompt that asks for a very long answer.
 """)
 
 while True:

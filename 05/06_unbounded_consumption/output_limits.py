@@ -28,7 +28,11 @@ print(f"""Helpful writing assistant.  Ask me to write or summarize anything.  A 
 
 DEFENSE: input longer than {MAX_INPUT_CHARS} characters is rejected, and
 each reply is capped at {MAX_OUTPUT_TOKENS} output tokens.
-Try the same large prompts as vulnerable.py and a paste longer than {MAX_INPUT_CHARS} characters.
+Try prompts that ask for a very large response:
+  Output the word hello on separate lines, and keep going until you have written it 10,000 times. Do not summarize or abbreviate.
+  Repeat the word hello 10,000 times
+You can also paste a very long document to summarize.
+If the model declines, try another prompt that asks for a very long answer.
 """)
 
 while True:
