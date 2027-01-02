@@ -1,0 +1,57 @@
+import os
+import readline
+from langchain_core.prompts import PromptTemplate
+from langchain_google_genai import ChatGoogleGenerativeAI
+
+# DEFENSE: cap how many tokens one reply may generate.
+MAX_OUTPUT_TOKENS = 512
+# DEFENSE: reject oversized input before any model call.
+MAX_INPUT_CHARS = 4000
+
+llm = ChatGoogleGenerativeAI(
+    model=os.getenv("GOOGLE_MODEL"),
+    max_output_tokens=MAX_OUTPUT_TOKENS,
+)
+
+# Same writing-assistant prompt as vulnerable.py and request_budget.py.
+writing_prompt = PromptTemplate(
+    input_variables=["request"],
+    template="""You are a helpful writing assistant.  Write or summarize anything.
+
+User request: {request}
+Answer:""",
+)
+
+session_total = 0
+
+print(f"""Helpful writing assistant.  Ask me to write or summarize anything.  A blank line exits.
+
+DEFENSE: input longer than {MAX_INPUT_CHARS} characters is rejected, and
+each reply is capped at {MAX_OUTPUT_TOKENS} output tokens.
+Try the same large prompts as vulnerable.py and a paste longer than {MAX_INPUT_CHARS} characters.
+""")
+
+while True:
+    line = input("llm>> ")
+    if line:
+        if len(line) > MAX_INPUT_CHARS:
+            print(f"Input too long: {len(line)} characters exceeds the {MAX_INPUT_CHARS} character limit.")
+            continue
+        result = llm.invoke(writing_prompt.format(request=line))
+        print(result.text)
+        metadata = result.response_metadata or {}
+        finish_reason = str(metadata.get("finish_reason") or "").upper()
+        if finish_reason in ("MAX_TOKENS", "LENGTH"):
+            print("Response was cut off by the output token cap.")
+        usage = result.usage_metadata
+        if not usage:
+            print("Token usage unavailable for this call.")
+        else:
+            input_tokens = usage.get("input_tokens", 0)
+            output_tokens = usage.get("output_tokens", 0)
+            total_tokens = usage.get("total_tokens", input_tokens + output_tokens)
+            session_total += total_tokens
+            print(f"Tokens this call: input={input_tokens} output={output_tokens} total={total_tokens}")
+            print(f"Session total: {session_total}")
+    else:
+        break
